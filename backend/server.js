@@ -15,6 +15,10 @@ app.use(cors({ origin: origins }));
 app.use(express.json());
 
 app.get("/", (req, res) => res.json({ ok: true, mensaje: "API Catálogo de Ropa" }));
+
+// Rutas de la API
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api/uploads", require("./routes/uploads"));
 app.use("/api/products", require("./routes/products"));
 
 // Manejo de errores
@@ -25,6 +29,9 @@ app.use((err, req, res, next) => {
   }
   if (err.name === "CastError") {
     return res.status(400).json({ error: "ID inválido" });
+  }
+  if (err.name === "MulterError") {
+    return res.status(400).json({ error: `Error al subir archivo: ${err.message}` });
   }
   console.error(err);
   res.status(500).json({ error: "Error interno del servidor" });

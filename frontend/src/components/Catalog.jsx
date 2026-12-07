@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getProducts, CATEGORIES, formatPrice } from "../api.js";
 import ProductImage from "./ProductImage.jsx";
+import { useCart } from "../context/CartContext.jsx";
 
 export default function Catalog() {
   const [products, setProducts] = useState([]);
@@ -9,6 +10,8 @@ export default function Catalog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
+  const [added, setAdded] = useState(false);
+  const { add } = useCart();
 
   useEffect(() => {
     // pequeña espera para no pedir en cada tecla
@@ -25,6 +28,17 @@ export default function Catalog() {
     }, 250);
     return () => clearTimeout(t);
   }, [category, search]);
+
+  // Resetea el feedback cuando se abre/cierra el modal
+  useEffect(() => {
+    setAdded(false);
+  }, [selected]);
+
+  const handleAdd = () => {
+    add(selected, 1);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500);
+  };
 
   return (
     <section>
@@ -83,6 +97,24 @@ export default function Catalog() {
               <p className={selected.stock > 0 ? "stock ok" : "stock none"}>
                 {selected.stock > 0 ? `${selected.stock} unidades disponibles` : "Sin stock"}
               </p>
+
+              {selected.stock > 0 ? (
+                <button
+                  className="btn primary"
+                  style={{ marginTop: 16, width: "100%" }}
+                  onClick={handleAdd}
+                >
+                  {added ? "✓ Agregado al carrito" : "Agregar al carrito"}
+                </button>
+              ) : (
+                <button
+                  className="btn"
+                  disabled
+                  style={{ marginTop: 16, width: "100%", cursor: "not-allowed" }}
+                >
+                  Sin stock
+                </button>
+              )}
             </div>
           </div>
         </div>
