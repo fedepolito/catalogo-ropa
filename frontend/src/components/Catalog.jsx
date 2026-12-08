@@ -16,9 +16,7 @@ export default function Catalog() {
   const [qty, setQty] = useState(1); 
   const [added, setAdded] = useState(false);
   
-  // Simula la cantidad de personas viendo el producto (FOMO)
   const [viewers, setViewers] = useState(0);
-
   const { add } = useCart();
 
   useEffect(() => {
@@ -40,7 +38,6 @@ export default function Catalog() {
     setAdded(false);
     setSelectedSize(""); 
     setQty(1); 
-    // Genera un número aleatorio de "viewers" cada vez que abre un producto
     if (selected) {
       setViewers(Math.floor(Math.random() * 12) + 3); 
     }
@@ -66,20 +63,63 @@ export default function Catalog() {
   if (sortOrder === "desc") displayedProducts.sort((a, b) => b.price - a.price);
 
   const defaultDescription = "Confeccionada con materiales de primera calidad para garantizar durabilidad y confort. Un diseño atemporal y versátil, ideal para destacar en ocasiones formales o para elevar un look casual.";
-
-  // Lógica de Cross-Selling: Busca productos de distinta categoría
   const relatedProducts = selected ? products.filter(p => p.category !== selected.category && p.stock > 0).slice(0, 2) : [];
 
   return (
     <section>
-      {/* ... (El Hero y los Filtros quedan exactamente igual) ... */}
       <div className="hero">
         <h1>Elegancia en cada detalle</h1>
         <p>Descubrí nuestra nueva colección de ropa masculina.</p>
       </div>
 
-      {/* ... (Grid de productos igual) ... */}
+      {/* FILTROS Y BUSCADOR */}
+      <div className="filters">
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <input
+            type="search"
+            placeholder="Buscar por prenda o categoría..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            style={{ flex: 1, minWidth: '250px' }}
+          />
+          <select 
+            value={sortOrder} 
+            onChange={(e) => setSortOrder(e.target.value)}
+            style={{ padding: '14px', borderRadius: 8, border: '1px solid var(--line)', background: '#fff', cursor: 'pointer', fontSize: 15, fontFamily: 'Arial' }}
+          >
+            <option value="">Ordenar por...</option>
+            <option value="asc">Menor precio</option>
+            <option value="desc">Mayor precio</option>
+          </select>
+        </div>
+        
+        <div className="chips">
+          <button className={category === "" ? "chip active" : "chip"} onClick={() => setCategory("")}>Todos</button>
+          {CATEGORIES.map((c) => (
+            <button key={c} className={category === c ? "chip active" : "chip"} onClick={() => setCategory(c)}>{c}</button>
+          ))}
+        </div>
+      </div>
 
+      {error && <p className="msg error">{error}</p>}
+      {loading && <p className="msg">Cargando colección...</p>}
+      {!loading && !error && displayedProducts.length === 0 && <p className="msg">No se encontraron productos.</p>}
+
+      {/* GRILLA DE PRODUCTOS */}
+      <div className="grid">
+        {displayedProducts.map((p) => (
+          <article key={p._id} className={`card ${p.stock <= 0 ? 'out-of-stock' : ''}`} onClick={() => setSelected(p)}>
+            <ProductImage src={p.image} name={p.name} className="card-img" />
+            <div className="card-body">
+              <span className="card-cat">{p.category}</span>
+              <h3>{p.name}</h3>
+              <p className="price">{formatPrice(p.price)}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* MODAL DEL PRODUCTO */}
       {selected && (
         <div className="modal-backdrop" onClick={() => setSelected(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -169,7 +209,7 @@ export default function Catalog() {
                 </details>
               </div>
 
-              {/* CROSS-SELLING: COMPLETÁ EL LOOK */}
+              {/* CROSS-SELLING */}
               {relatedProducts.length > 0 && (
                 <div style={{ borderTop: '1px solid var(--line)', paddingTop: 20 }}>
                   <h3 style={{ fontSize: 16, marginBottom: 15 }}>Completá el look</h3>

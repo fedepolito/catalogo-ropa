@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+const API = "http://localhost:4000/api";
 const TOKEN_KEY = "atelier_token";
 
 export const CATEGORIES = ["Sastreros", "Chombas", "Pantalones de vestir", "Camisas"];
